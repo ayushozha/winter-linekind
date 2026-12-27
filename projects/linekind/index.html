@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linekind · Speech rehearsal</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:,">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<div class="app">
+ <header>
+   <h1><svg aria-hidden="true" viewBox="0 0 84 42"><path d="M4 27 Q28 9 44 7 Q38 24 54 16 L78 6 M22 37 Q37 28 80 25"/></svg>Linekind</h1>
+   <nav id="mainnav">
+     <button id="help">How it works</button>
+     <button id="edit">Edit script<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16L17 2 22 7 8 21 2 22ZM14 5l5 5M3 16l5 5"/></svg></button>
+     <button id="print">Print cards</button>
+   </nav>
+   <button id="exit" hidden>Back to script</button>
+ </header>
+ <main id="workspace">
+  <aside id="library">
+   <div class="eyebrow">My talk</div>
+   <h2 id="title"></h2>
+   <p id="stats"></p>
+   <div id="lines" aria-label="Script lines"></div>
+   <label class="switch"><input type="checkbox" id="only">Starred only</label>
+   <button id="previous" class="sub" hidden>Last rehearsal</button>
+  </aside>
+  <section class="stage">
+    <div class="arch">
+      <svg viewBox="0 0 224 66" aria-hidden="true"><path d="M1 49h83M6 49V39h64M41 39V29h27Q94 29 112 64Q130 29 156 29h27v10M154 39h64v10M140 49h83M112 64 105 4h14ZM112 64 86 14l10-5ZM112 64l16-55 10 5ZM72 27l9-7 31 44 31-44 9 7"/></svg>
+    </div>
+    <div id="stageArea">
+     <div class="lineheading">
+       <div id="counter" class="eyebrow"></div>
+       <button id="star" aria-label="Flag this line" aria-pressed="false"></button>
+       <output id="elapsed" aria-label="Time on prompt" aria-live="off" hidden>00:00</output>
+     </div>
+     <div id="prompt" role="status" aria-live="polite"></div>
+     <div id="selection">
+       <div id="cueModes" role="group" aria-label="Prompt type">
+         <span class="eyebrow">Cue</span>
+         <div class="segments">
+           <button id="full" aria-pressed="true">Full line</button>
+           <button id="first" aria-pressed="false">First words</button>
+           <button id="initials" aria-pressed="false">Initials</button>
+         </div>
+       </div>
+       <button class="primary" id="begin"><svg viewBox="0 0 22 25" aria-hidden="true"><path d="M2 2 20 12.5 2 23Z"/></svg>Start rehearsal</button>
+       <p class="fine" id="scope"></p>
+     </div>
+     <div id="controls" hidden>
+       <div class="actions" id="before">
+         <button class="outline" id="pause">Pause</button>
+         <button class="primary" id="reveal">Reveal line</button>
+       </div>
+       <div class="actions" id="after" hidden>
+         <button class="outline" id="repeat">Try again</button>
+         <button class="primary" id="ready">Got it</button>
+       </div>
+       <p id="instruction" class="fine"></p>
+     </div>
+    </div>
+    <div id="summary" hidden>
+      <div class="eyebrow" id="take"></div>
+      <h2 id="headline" tabindex="-1"></h2>
+      <p id="summaryText"></p>
+      <div id="results"></div>
+      <div class="actions"><button class="outline" id="save">Save times CSV</button><button class="primary" id="retry">Retry marked lines</button></div>
+    </div>
+  </section>
+ </main>
+</div>
+<dialog id="editor" aria-labelledby="editHeading">
+ <div class="row"><h2 id="editHeading">Edit script</h2><button type="button" class="quit" aria-label="Cancel">×</button></div>
+ <form id="draft">
+   <label for="talk">Title</label>
+   <input type="text" id="talk" maxlength="60" autocomplete="off">
+   <label for="script">Script</label>
+   <small>Put one cue on each line. Up to 24 lines of 180 characters each.</small>
+   <textarea id="script" rows="9" maxlength="5000" spellcheck="true"></textarea>
+   <div id="error" role="alert"></div>
+   <small>Saving clears your stars and previous times. The script stays in this tab until you reload or close it.</small>
+   <div class="row bottom"><button type="button" class="sub" id="sample">Load example</button><button class="primary">Save script</button></div>
+ </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guideHeading">
+ <div class="row"><h2 id="guideHeading">How it works</h2><button class="quit" aria-label="Close">×</button></div>
+ <ol>
+   <li><strong>Prepare a talk.</strong> Select a line to preview it. Star difficult lines and use Starred only to practice just those lines in script order.</li>
+   <li><strong>Pick a cue.</strong> Read the full line, keep only its opening words or show one initial for each word. Initials work best in languages with spaces between words.</li>
+   <li><strong>Speak at your own pace.</strong> Start rehearsal and say each line out loud. Reveal the text when ready. The timer pauses while you check your answer or switch tabs.</li>
+   <li><strong>Judge your own recall.</strong> Use Try again to queue a line for another take. Got it marks the line ready. Finish a take to save times or practice its missed lines.</li>
+ </ol>
+ <p>Linekind has no microphone or automatic grading. Leaving a take early discards that take. Print cards before leaving or save the times from completed takes. The CSV omits your script.</p>
+</dialog>
+<div id="printSheet"></div>
+</body>
+</html>

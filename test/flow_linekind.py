@@ -1,0 +1,128 @@
+from playwright.sync_api import expect
+import csv
+import sys
+
+
+def run(p,narrow,snap,out):
+    el=p.locator
+    def click(q):
+        el(q).click()
+    def shot(name,fields=None):
+        p.evaluate('document.fonts.ready')
+        p.evaluate('scrollTo(0,0)')
+        snap(name,fields or {'stage':'#prompt','counter':'#counter','first':'#first','initials':'#initials','begin':'#begin','only':'#only','star':'#star','flag':'#flag-2','edit':'#edit'})
+    def advance(seconds):
+        if not narrow and '--film' in sys.argv:
+            p.wait_for_function("target=>document.getElementById('elapsed').textContent>=target",arg=f'00:{seconds:02}')
+    def practice(name):
+        shot(name,{'stage':'#prompt','counter':'#counter','clock':'#elapsed','pause':'#pause','show':'#reveal','controls':'#controls'})
+    def answer(name):
+        shot(name,{'stage':'#prompt','ready':'#ready','repeat':'#repeat','counter':'#counter'})
+    def export():
+        with p.expect_download() as event:
+            click('#save')
+        assert event.value.suggested_filename=='linekind-times.csv'
+        with event.value.path().open(encoding='utf8') as handle:
+            return list(csv.DictReader(handle))
+    expect(p).to_have_title('Linekind · Speech rehearsal')
+    expect(el('#title')).to_have_text('A pocket museum')
+    expect(el('#prompt')).to_have_text('One brought a bus ticket from her first week in town.')
+    shot('home')
+    click('#edit')
+    shot('edit',{'dialog':'#editor','talk':'#talk','script':'#script','close':'#editor .quit'})
+    click('#editor .quit')
+    click('#star')
+    expect(el('#flag-2')).to_have_attribute('aria-pressed','true')
+    click('#only')
+    expect(el('#scope')).to_contain_text('3 lines in this take')
+    shot('starred')
+    click('#first')
+    expect(el('#prompt')).to_have_text('One brought …')
+    shot('first')
+    click('#initials')
+    expect(el('#prompt')).to_have_text('O b a b t f h f w i t')
+    shot('initial')
+    click('#begin')
+    expect(el('#library')).to_be_hidden()
+    expect(el('#counter')).to_have_text('Line 02 · 1 of 3')
+    p.wait_for_function("document.getElementById('elapsed').textContent!=='00:00'")
+    advance(3)
+    practice('take')
+    click('#pause')
+    expect(el('#prompt')).to_have_text('Paused')
+    expect(el('#reveal')).to_be_disabled()
+    practice('pause')
+    click('#pause')
+    click('#reveal')
+    expect(el('#prompt')).to_have_text('We asked our neighbors to bring one object with a story.')
+    answer('revealed')
+    click('#ready')
+    expect(el('#counter')).to_have_text('Line 03 · 2 of 3')
+    advance(4)
+    practice('second')
+    click('#reveal')
+    answer('ticket')
+    click('#repeat')
+    expect(el('#counter')).to_have_text('Line 05 · 3 of 3')
+    advance(4)
+    click('#reveal')
+    click('#ready')
+    expect(el('#headline')).to_have_text('1 line to revisit')
+    expect(el('#summaryText')).to_have_text('2 of 3 marked ready · Initials · Self-check')
+    shot('results',{'heading':'#headline','rows':'#results','retry':'#retry','save':'#save'})
+    click('#retry')
+    expect(el('#counter')).to_have_text('Line 03 · 1 of 1')
+    advance(3)
+    practice('retry')
+    click('#reveal')
+    click('#ready')
+    expect(el('#headline')).to_have_text('All lines marked ready')
+    shot('success',{'heading':'#headline','rows':'#results','save':'#save','back':'#exit'})
+    rows=export()
+    assert [r['line'] for r in rows]==['2','3','5','3']
+    assert [r['take'] for r in rows]==['1','1','1','2']
+    assert [r['self_rating'] for r in rows]==['ready','repeat','ready','ready']
+    assert float(rows[0]['seconds'])>=1 and all(float(r['seconds'])>=0 for r in rows)
+    assert 'ticket' not in str(rows) and 'museum' not in str(rows)
+    click('#exit')
+    p.evaluate('window.print=()=>window.hasPrinted=true')
+    click('#print')
+    assert p.evaluate('window.hasPrinted')
+    p.emulate_media(media='print')
+    expect(el('.app')).to_be_hidden()
+    expect(el('#printSheet article')).to_have_count(3)
+    if not narrow:
+        shot('proof',{'sheet':'#printSheet','card':'#printSheet article:nth-child(2)'})
+        for kind in ['Letter','A4']:
+            pdf=p.pdf(format=kind)
+            assert pdf.startswith(b'%PDF') and pdf.count(b'/Type /Page\n')==1
+    p.emulate_media(media='screen')
+    click('#begin')
+    click('#exit')
+    click('#previous')
+    assert export()==rows
+    click('#exit')
+    click('#edit')
+    el('#talk').fill('A new beginning')
+    el('#script').fill('  ')
+    click('#draft .primary')
+    expect(el('#error')).to_contain_text('1 to 24 lines')
+    el('#script').fill('A'*181)
+    click('#draft .primary')
+    expect(el('#error')).to_contain_text('over 180')
+    el('#script').fill('First cue for class.\nA much longer second cue.')
+    click('#draft .primary')
+    expect(el('#title')).to_have_text('A new beginning')
+    expect(el('#previous')).to_be_hidden()
+    expect(el('#only')).to_be_disabled()
+    expect(el('#prompt')).to_have_text('First cue for class.')
+    click('#line-1')
+    expect(el('#prompt')).to_have_text('A much longer second cue.')
+    click('#star')
+    click('#only')
+    click('#star')
+    expect(el('#only')).not_to_be_checked()
+    click('#help')
+    expect(el('#guide')).to_be_visible()
+    click('#guide button')
+    expect(el('#guide')).to_be_hidden()

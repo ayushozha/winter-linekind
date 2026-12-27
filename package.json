@@ -1,0 +1,17 @@
+{
+  "name": "winter-linekind",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rehearse a talk from short cues, reveal each line when ready and give the hardest parts another turn.",
+  "homepage": "https://winterlabs.srv1165436.hstgr.cloud/linekind/",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test projects/linekind/model.test.mjs",
+    "start": "python -m http.server 8090 --bind 127.0.0.1 --directory dist",
+    "e2e": "python test/flows.py linekind"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
